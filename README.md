@@ -1,0 +1,123 @@
+# Laboratorio Controlado de Vulnerabilidades Web (OWASP Top 10:2025)
+
+Entorno educativo, local y 100% aislado en Docker para reproducir, documentar y corregir tres categorías del **OWASP Top 10:2025 (Web)** siguiendo la metodología **PTES** (*Penetration Testing Execution Standard*):
+
+1. **A05:2025 — Injection** (`CWE-89`: SQL Injection en autenticación y buscador).
+2. **A01:2025 — Broken Access Control** (`CWE-639` IDOR en pedidos y `CWE-862` acceso sin autorización a `/admin`).
+3. **A03:2025 — Software Supply Chain Failures** (`CWE-1395` / `CWE-1329`: compromiso de dependencia npm en registro interno Verdaccio, comparando `npm install` vs `npm ci`).
+
+---
+
+## 1. Reglas de Aislamiento y Seguridad
+
+* **Redes internas (`internal: true`):** Las redes de base de datos (`net_db`) y de registro de paquetes (`net_registro`) no tienen salida a internet.
+* **Exposición solo en loopback:** Los puertos de las aplicaciones se vinculan únicamente a `127.0.0.1` (`127.0.0.1:5001` y `127.0.0.1:5002`), impidiendo conexiones desde fuera del equipo anfitrión.
+* **Datos 100% ficticios:** Usuarios, correos, contraseñas, direcciones, productos y pedidos son sintéticos y exclusivos para pruebas locales.
+
+---
+
+## 2. Estructura del Proyecto
+
+Todo el código que consume `docker-compose.yml` para construir o inicializar los contenedores vive dentro de `./apps/`, separando cada unidad de imagen en su propia carpeta:
+
+```text
+.
+├── docker-compose.yml                  # Orquestación de los 5 contenedores y 3 redes aisladas
+├── README.md                           # Guía operativa del laboratorio
+├── apps/
+│   ├── db/
+│   │   └── init.sql                    # Inicializa tienda_vuln y tienda_secure (tablas + datos ficticios)
+│   ├── frontend/
+│   │   ├── app-vulnerable/             # Imagen Flask vulnerable (127.0.0.1:5001) -> usa npm install
+│   │   │   ├── Dockerfile
+│   │   │   ├── static/js/
+│   │   │   └── templates/
+│   │   └── app-secure/                 # Imagen Flask corregida (127.0.0.1:5002) -> usa npm ci + lockfile
+│   │       ├── Dockerfile
+│   │       ├── static/js/
+│   │       └── templates/
+│   └── supply-chain/
+│       ├── pkg-legitimo/               # Imagen Verdaccio (proveedor-legitimo) con paquete limpio v1.0.0
+│       │   └── Dockerfile
+│       └── pkg-comprometido/           # Imagen Verdaccio (proveedor-comprometido) con payload v1.0.0
+│           └── Dockerfile
+├── documentacion/
+│   ├── CESIN, PITA, REYES - AnteproyectoCiber.pdf
+│   ├── instructions.md
+│   └── arquitectura-contenedores.html  # Diagramas visuales del estado base, transición y post-swap
+└── scripts/                            # Scripts de operación (reset, swap) y pruebas PTES
+```
+
+---
+
+## 3. Arquitectura de Contenedores y Redes
+
+| Servicio (`docker-compose.yml`) | Contenedor | Contexto en `./apps/` | Redes | Acceso / Alias | Estado Inicial |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `vulnerable` | `lab_app_vulnerable` | `./apps/frontend/app-vulnerable` | `net_app`, `net_db`, `net_registro` | `http://127.0.0.1:5001` | Activo |
+| `secure` | `lab_app_secure` | `./apps/frontend/app-secure` | `net_app`, `net_db`, `net_registro` | `http://127.0.0.1:5002` | Activo |
+| `db` | `lab_db` | `./apps/db/init.sql` | `net_db` (`internal: true`) | `db:3306` | Activo |
+| `proveedor-legitimo` | `lab_proveedor_legitimo` | `./apps/supply-chain/pkg-legitimo` | `net_registro` (`internal: true`) | Alias DNS: `registro:4873` | Activo |
+| `proveedor-comprometido` | `lab_proveedor_comprometido` | `./apps/supply-chain/pkg-comprometido` | `net_registro` (`internal: true`) | Alias DNS: `registro:4873` | Inactivo (`profile: comprometido`) |
+
+> Para ver los diagramas detallados del flujo de contenedores antes, durante y después del reemplazo de la cadena de suministro, abre [`documentacion/arquitectura-contenedores.html`](documentacion/arquitectura-contenedores.html) en tu navegador.
+
+---
+
+## 4. Cómo Arrancar y Operar el Laboratorio
+
+### 4.1. Levantar el entorno base (Estado Limpio)
+Construye las imágenes desde `./apps/` y levanta `db`, `proveedor-legitimo`, `vulnerable` y `secure`:
+
+```bash
+docker compose up -d --build
+```
+
+* **Tienda Vulnerable:** `http://127.0.0.1:5001`
+* **Tienda Corregida (Secure):** `http://127.0.0.1:5002`
+
+### 4.2. Verificar el estado de los contenedores
+```bash
+docker compose ps
+```
+
+### 4.3. Reiniciar el laboratorio desde cero (Reset limpio de BD y volúmenes)
+Destruye los contenedores y el volumen `db_data` para volver a sembrar `tienda_vuln` y `tienda_secure` limpias desde `./apps/db/init.sql`:
+
+```bash
+docker compose down -v
+docker compose up -d --build
+```
+
+### 4.4. Simulación de Supply Chain (Swap de proveedor npm)
+1. **Activar el proveedor comprometido bajo el alias `registro`:**
+   ```bash
+   docker compose stop proveedor-legitimo
+   docker compose --profile comprometido up -d proveedor-comprometido
+   ```
+2. **Reconstruir las aplicaciones contra el registro comprometido:**
+   * `vulnerable` instalará el paquete adulterado sin validar hash:
+     ```bash
+     docker compose build --no-cache vulnerable && docker compose up -d vulnerable
+     ```
+   * `secure` verificará el hash SHA-512 con `npm ci` y abortará la construcción (`EINTEGRITY`):
+     ```bash
+     docker compose build --no-cache secure
+     ```
+3. **Restaurar el proveedor legítimo:**
+   ```bash
+   docker compose --profile comprometido stop proveedor-comprometido
+   docker compose up -d proveedor-legitimo
+   ```
+
+---
+
+## 5. Credenciales Ficticias de Prueba (Base de Datos)
+
+Ambas bases de datos (`tienda_vuln` y `tienda_secure`) se inicializan con los mismos usuarios de prueba (contraseñas hasheadas con `bcrypt` de 12 rondas en `./apps/db/init.sql`):
+
+| ID | Usuario (`username`) | Correo Ficticio (`email`) | Contraseña en Texto Plano | Rol (`rol`) |
+| :---: | :--- | :--- | :--- | :---: |
+| `1` | `admin` | `admin@tienda-ficticia.local` | `AdminLab2025!` | `admin` |
+| `2` | `cliente1` | `ana.perez@ejemplo-lab.local` | `Cliente1Pass!` | `cliente` |
+| `3` | `cliente2` | `carlos.gomez@ejemplo-lab.local` | `Cliente2Pass!` | `cliente` |
