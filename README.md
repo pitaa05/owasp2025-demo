@@ -65,7 +65,8 @@ Todo el código que consume `docker-compose.yml` para construir o inicializar lo
 │   ├── CESIN, PITA, REYES - AnteproyectoCiber.pdf
 │   ├── instructions.md
 │   ├── arquitectura-contenedores.html  # Diagramas visuales del estado base, transición y post-swap
-│   └── guia-pruebas-rapidas.pdf        # Guía rápida de pruebas manuales y links de acceso
+│   ├── guia-pruebas-rapidas.pdf        # Guía rápida de pruebas manuales y links de acceso
+│   └── guia-uso-scripts.pdf            # Explicación detallada del uso de los scripts en ./scripts/
 └── scripts/                            # Scripts de operación y pruebas PTES
     ├── reset_lab.sh                    # Destruye volúmenes y levanta el entorno limpio
     ├── swap_registry.sh                # Intercambia proveedor-legitimo <-> proveedor-comprometido
@@ -155,6 +156,8 @@ python3 ./scripts/test_a01_bac.py
 ./scripts/swap_registry.sh comprometido
 ./scripts/swap_registry.sh legitimo
 ```
+
+> Para la explicación detallada de qué hace cada script y cómo interpretar su salida, consulta [`documentacion/guia-uso-scripts.pdf`](documentacion/guia-uso-scripts.pdf).
 
 ---
 
