@@ -1,0 +1,6 @@
+{
+  "name": "@tienda/ui-helper",
+  "version": "1.0.0",
+  "description": "UI helper module for TiendaLab CiberUCAB",
+  "main": "index.js"
+}

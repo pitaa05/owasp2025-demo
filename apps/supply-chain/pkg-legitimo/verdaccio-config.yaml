@@ -1,0 +1,39 @@
+# Offline / local Verdaccio configuration for OWASP Top 10:2025 Lab (Legitimate Registry)
+# Strictly isolated: no uplinks to npmjs.org.
+
+storage: /verdaccio/storage/data
+plugins: /verdaccio/plugins
+
+web:
+  title: "TiendaLab Registro NPM (Proveedor Legitimo)"
+  gravatar: false
+
+auth:
+  htpasswd:
+    file: /verdaccio/storage/htpasswd
+    max_users: 1000
+
+uplinks: {}
+
+packages:
+  '@tienda/*':
+    access: $all
+    publish: $all
+    unpublish: $all
+
+  '**':
+    access: $all
+    publish: $all
+    unpublish: $all
+
+server:
+  keepAliveTimeout: 60
+
+listen:
+  - 0.0.0.0:4873
+
+middlewares:
+  audit:
+    enabled: true
+
+log: { type: stdout, format: pretty, level: http }

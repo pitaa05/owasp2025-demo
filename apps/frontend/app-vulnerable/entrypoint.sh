@@ -13,6 +13,7 @@ if node -e "
   req.on('timeout', () => { req.destroy(); process.exit(1); });
 " 2>/dev/null; then
   echo "[app-vulnerable] Registro detectado en red net_registro. Ejecutando npm install sin verificación estricta de lockfile..."
+  rm -rf node_modules /root/.npm
   npm install --no-package-lock --no-audit --no-fund --registry="${REGISTRY_URL}" || true
   if [ -f "node_modules/@tienda/ui-helper/index.js" ]; then
     cp "node_modules/@tienda/ui-helper/index.js" "static/js/ui-helper.js"

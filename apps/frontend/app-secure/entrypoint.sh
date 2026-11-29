@@ -16,7 +16,8 @@ if node -e "
     echo "[app-secure] package-lock.json aún tiene hash placeholder; usando fallback seguro en static/js/ui-helper.js hasta que se fije el hash SHA-512."
   else
     echo "[app-secure] Ejecutando npm ci con validación estricta de integridad SHA-512 (package-lock.json)..."
-    npm ci --no-audit --no-fund --registry="${REGISTRY_URL}"
+    rm -rf node_modules /root/.npm
+    npm ci --no-audit --no-fund --fetch-retries=0 --registry="${REGISTRY_URL}"
     if [ -f "node_modules/@tienda/ui-helper/index.js" ]; then
       cp "node_modules/@tienda/ui-helper/index.js" "static/js/ui-helper.js"
       echo "[app-secure] Dependencia @tienda/ui-helper verificada (SHA-512 OK) y copiada a static/js/ui-helper.js."

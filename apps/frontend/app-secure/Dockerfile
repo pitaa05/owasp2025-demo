@@ -25,7 +25,7 @@ COPY . .
 RUN if node -e "const http=require('http');const r=http.get('http://registro:4873/-/ping',{timeout:1500},s=>process.exit(s.statusCode<500?0:1));r.on('error',()=>process.exit(1));r.on('timeout',()=>{r.destroy();process.exit(1);});" 2>/dev/null; then \
       if ! grep -q "PLACEHOLDER" package-lock.json 2>/dev/null; then \
         echo "[Build app-secure] Verificando integridad SHA-512 con npm ci..." && \
-        npm ci --no-audit --no-fund && \
+        npm ci --no-audit --no-fund --fetch-retries=0 && \
         cp node_modules/@tienda/ui-helper/index.js static/js/ui-helper.js; \
       else \
         echo "[Build app-secure] Lockfile pendiente de hash definitivo; omitiendo npm ci en fase inicial."; \
