@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arquitectura de Contenedores y Flujo de Supply Chain (OWASP Top 10:2025)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.12);
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.12);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --purple: #c084fc;
+      --purple-bg: rgba(192, 132, 252, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .badge-top {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue);
+      background: var(--blue-bg);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.25rem;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Reference Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--panel-alt);
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.76rem;
+      letter-spacing: 0.05em;
+    }
+
+    code {
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+      font-size: 0.84rem;
+      background: rgba(15, 23, 42, 0.65);
+      padding: 0.15rem 0.4rem;
+      border-radius: 5px;
+      color: var(--blue);
+    }
+
+    /* Diagram Canvas */
+    .diagram-frame {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      overflow-x: auto;
+    }
+
+    .diagram-svg {
+      width: 100%;
+      min-width: 860px;
+      height: auto;
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .folder-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      margin-bottom: 0.45rem;
+      color: var(--blue);
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #0f172a;
+        padding: 0;
+      }
+      section {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge-top">OWASP Top 10:2025 · Laboratorio Controlado</span>
+      <h1>Arquitectura de Contenedores y Flujo de Cambio (Supply Chain)</h1>
+      <p>Visualización de los 5 contenedores, las 3 redes aisladas de Docker y la transición antes, durante y después del ataque A03:2025.</p>
+    </header>
+
+    <!-- RESUMEN DE FUNCIONES -->
+    <section>
+      <h2>0. Catálogo de Contenedores y Funciones</h2>
+      <p class="section-desc">Resumen operativo de cada contenedor definido en <code>docker-compose.yml</code> y su ubicación en la nueva estructura de carpetas.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Servicio / Contenedor</th>
+              <th>Carpeta Origen</th>
+              <th>Redes</th>
+              <th>Puerto / Alias</th>
+              <th>Función en el Laboratorio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>vulnerable</strong><br><code>lab_app_vulnerable</code></td>
+              <td><code>./apps/frontend/app-vulnerable</code></td>
+              <td><code>net_app</code>, <code>net_db</code>, <code>net_registro</code></td>
+              <td><code>127.0.0.1:5001</code> &rarr; <code>5000</code></td>
+              <td>Tienda Flask vulnerable (SQLi en login/búsqueda, IDOR/Admin sin rol, y build con <code>npm install</code> sin validar hash).</td>
+            </tr>
+            <tr>
+              <td><strong>secure</strong><br><code>lab_app_secure</code></td>
+              <td><code>./apps/frontend/app-secure</code></td>
+              <td><code>net_app</code>, <code>net_db</code>, <code>net_registro</code></td>
+              <td><code>127.0.0.1:5002</code> &rarr; <code>5000</code></td>
+              <td>Tienda Flask corregida (consultas parametrizadas, control de acceso con <code>403</code>, y build con <code>npm ci</code> + <code>package-lock.json</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>db</strong><br><code>lab_db</code></td>
+              <td><code>./apps/db/init.sql</code></td>
+              <td><code>net_db</code> (interna)</td>
+              <td>Interno <code>3306</code></td>
+              <td>MySQL 8 con dos bases independientes inicializadas en espejo: <code>tienda_vuln</code> y <code>tienda_secure</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>proveedor-legitimo</strong><br><code>lab_proveedor_legitimo</code></td>
+              <td><code>./apps/supply-chain/pkg-legitimo</code><br>(<code>Dockerfile</code> propio)</td>
+              <td><code>net_registro</code> (interna)</td>
+              <td>Alias DNS: <code>registro:4873</code></td>
+              <td>Servidor Verdaccio activo por defecto. Sirve el paquete legítimo <code>@tienda/ui-helper@1.0.0</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>proveedor-comprometido</strong><br><code>lab_proveedor_comprometido</code></td>
+              <td><code>./apps/supply-chain/pkg-comprometido</code><br>(<code>Dockerfile</code> propio)</td>
+              <td><code>net_registro</code> (interna)</td>
+              <td>Alias DNS: <code>registro:4873</code><br>(profile: <code>comprometido</code>)</td>
+              <td>Servidor Verdaccio inactivo al inicio. Sirve <code>@tienda/ui-helper@1.0.0</code> con payload demostrativo inyectado.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- DIAGRAMA 1: ESTADO BASE -->
+    <section>
+      <h2>1. Diagrama General: Estado Base (Contenedores Iniciales)</h2>
+      <p class="section-desc">
+        Al ejecutar <code>docker compose up -d</code>, se levantan los <strong>4 contenedores activos por defecto</strong>. Ambos contenedores web consumen la versión limpia de <code>@tienda/ui-helper@1.0.0</code> desde <code>proveedor-legitimo</code>. El contenedor <code>proveedor-comprometido</code> permanece apagado.
+      </p>
+      <div class="diagram-frame">
+        <svg class="diagram-svg" viewBox="0 0 980 470" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8" />
+            </marker>
+            <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#4ade80" />
+            </marker>
+          </defs>
+
+          <!-- Host Box -->
+          <rect x="15" y="20" width="185" height="430" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+          <text x="107" y="50" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">HOST UBUNTU (LOCAL)</text>
+          <rect x="30" y="150" width="155" height="150" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />
+          <text x="107" y="185" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">Navegador / Scripts</text>
+          <text x="107" y="210" text-anchor="middle" fill="#38bdf8" font-size="12">curl · requests</text>
+          <text x="107" y="245" text-anchor="middle" fill="#94a3b8" font-size="11">Solo loopback:</text>
+          <text x="107" y="265" text-anchor="middle" fill="#4ade80" font-size="11" font-family="monospace">127.0.0.1:5001</text>
+          <text x="107" y="283" text-anchor="middle" fill="#4ade80" font-size="11" font-family="monospace">127.0.0.1:5002</text>
+
+          <!-- net_app Zone -->
+          <rect x="235" y="20" width="335" height="305" rx="10" fill="rgba(56, 189, 248, 0.05)" stroke="#38bdf8" stroke-dasharray="5,5" stroke-width="1.5" />
+          <text x="402" y="42" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">Red: net_app (Aplicaciones Flask)</text>
+
+          <!-- Container: vulnerable -->
+          <rect x="260" y="60" width="285" height="110" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+          <text x="402" y="85" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">vulnerable (Flask :5001)</text>
+          <text x="402" y="106" text-anchor="middle" fill="#94a3b8" font-size="12">BD: tienda_vuln · Build: npm install</text>
+          <rect x="285" y="122" width="235" height="32" rx="5" fill="rgba(74, 222, 128, 0.14)" stroke="#4ade80" />
+          <text x="402" y="142" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="600">Paquete instalado: v1.0.0 (LIMPIO)</text>
+
+          <!-- Container: secure -->
+          <rect x="260" y="195" width="285" height="110" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+          <text x="402" y="220" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">secure (Flask :5002)</text>
+          <text x="402" y="241" text-anchor="middle" fill="#94a3b8" font-size="12">BD: tienda_secure · Build: npm ci + lockfile</text>
+          <rect x="285" y="257" width="235" height="32" rx="5" fill="rgba(74, 222, 128, 0.14)" stroke="#4ade80" />
+          <text x="402" y="277" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="600">Paquete instalado: v1.0.0 (HASH OK)</text>
+
+          <!-- net_db Zone -->
+          <rect x="610" y="20" width="350" height="200" rx="10" fill="rgba(192, 132, 252, 0.05)" stroke="#c084fc" stroke-dasharray="5,5" stroke-width="1.5" />
+          <text x="785" y="42" text-anchor="middle" fill="#c084fc" font-size="12" font-weight="700">Red: net_db (internal: true · Sin Internet)</text>
+
+          <!-- Container: db -->
+          <rect x="640" y="65" width="290" height="130" rx="8" fill="#1e293b" stroke="#c084fc" stroke-width="2" />
+          <text x="785" y="95" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700">db (MySQL 8.0 :3306)</text>
+          <text x="785" y="120" text-anchor="middle" fill="#c084fc" font-size="12" font-family="monospace">• tienda_vuln (usuarios, productos, pedidos)</text>
+          <text x="785" y="142" text-anchor="middle" fill="#c084fc" font-size="12" font-family="monospace">• tienda_secure (esquema espejo)</text>
+          <text x="785" y="170" text-anchor="middle" fill="#94a3b8" font-size="11">Inicializado por ./apps/db/init.sql</text>
+
+          <!-- net_registro Zone -->
+          <rect x="235" y="340" width="725" height="115" rx="10" fill="rgba(74, 222, 128, 0.05)" stroke="#4ade80" stroke-dasharray="5,5" stroke-width="1.5" />
+          <text x="597" y="360" text-anchor="middle" fill="#4ade80" font-size="12" font-weight="700">Red: net_registro (internal: true · Alias activo: http://registro:4873)</text>
+
+          <!-- Container: proveedor-legitimo -->
+          <rect x="260" y="372" width="320" height="70" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+          <text x="420" y="397" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="700">ACTIVO: proveedor-legitimo (Verdaccio)</text>
+          <text x="420" y="416" text-anchor="middle" fill="#f8fafc" font-size="11" font-family="monospace">Alias: registro · Sirve pkg-legitimo (1.0.0)</text>
+
+          <!-- Container: proveedor-comprometido (INACTIVE) -->
+          <rect x="615" y="372" width="320" height="70" rx="8" fill="#0f172a" stroke="#475569" stroke-dasharray="4,4" stroke-width="1.5" />
+          <text x="775" y="397" text-anchor="middle" fill="#64748b" font-size="13" font-weight="700">APAGADO: proveedor-comprometido</text>
+          <text x="775" y="416" text-anchor="middle" fill="#64748b" font-size="11">Oculto tras profile: comprometido</text>
+
+          <!-- Connections -->
+          <line x1="185" y1="190" x2="255" y2="120" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-blue)" />
+          <line x1="185" y1="250" x2="255" y2="250" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-blue)" />
+          <line x1="545" y1="110" x2="635" y2="115" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-blue)" />
+          <line x1="545" y1="230" x2="635" y2="155" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-blue)" />
+          <line x1="360" y1="370" x2="360" y2="310" stroke="#4ade80" stroke-width="2" marker-end="url(#arrow-green)" />
+          <line x1="470" y1="370" x2="470" y2="175" stroke="#4ade80" stroke-width="2" marker-end="url(#arrow-green)" />
+        </svg>
+
+        <div class="legend">
+          <div class="legend-item"><span class="dot" style="background:#4ade80"></span> Contenedor activo y legítimo</div>
+          <div class="legend-item"><span class="dot" style="background:#c084fc"></span> Base de datos persistente (no cambia)</div>
+          <div class="legend-item"><span class="dot" style="background:#475569"></span> Contenedor inactivo (profile desactivado)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIAGRAMA 2: ELEMENTOS QUE VAN A CAMBIAR -->
+    <section>
+      <h2>2. Diagrama de Transición: Contenedores Señalados para Cambiar (Swap + Rebuild)</h2>
+      <p class="section-desc">
+        Aquí se señalan en <strong>ámbar/rojo</strong> los contenedores que participan en la simulación de ataque a la cadena de suministro (<code>swap_registry.sh</code>), mientras que <code>db</code> queda intacto.
+      </p>
+      <div class="diagram-frame">
+        <svg class="diagram-svg" viewBox="0 0 980 440" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24" />
+            </marker>
+          </defs>
+
+          <!-- Unchanged DB Box -->
+          <rect x="30" y="30" width="260" height="380" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+          <text x="160" y="60" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">NO CAMBIA (ESTABLE)</text>
+          <rect x="50" y="130" width="220" height="150" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+          <text x="160" y="175" text-anchor="middle" fill="#cbd5e1" font-size="15" font-weight="700">db (MySQL 8.0)</text>
+          <text x="160" y="205" text-anchor="middle" fill="#94a3b8" font-size="12">Mantiene sus datos</text>
+          <text x="160" y="225" text-anchor="middle" fill="#94a3b8" font-size="12">tienda_vuln y tienda_secure</text>
+
+          <!-- Zone of Change -->
+          <rect x="315" y="30" width="640" height="380" rx="10" fill="rgba(251, 191, 36, 0.06)" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6,6" />
+          <text x="635" y="55" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="800">ZONA DE CAMBIO (ATAQUE A03:2025 SUPPLY CHAIN)</text>
+
+          <!-- Step 1: Registry Swap -->
+          <rect x="345" y="80" width="255" height="125" rx="8" fill="rgba(248, 113, 113, 0.12)" stroke="#f87171" stroke-width="2" />
+          <text x="472" y="108" text-anchor="middle" fill="#f87171" font-size="13" font-weight="700">1A. SE DETIENE (docker stop)</text>
+          <text x="472" y="132" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">proveedor-legitimo</text>
+          <text x="472" y="156" text-anchor="middle" fill="#94a3b8" font-size="11">Libera el alias DNS "registro"</text>
+          <text x="472" y="176" text-anchor="middle" fill="#f87171" font-size="11" font-family="monospace">Estado: Running &rarr; Exited</text>
+
+          <rect x="670" y="80" width="255" height="125" rx="8" fill="rgba(251, 191, 36, 0.14)" stroke="#fbbf24" stroke-width="2" />
+          <text x="797" y="108" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">1B. SE LEVANTA (docker up)</text>
+          <text x="797" y="132" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">proveedor-comprometido</text>
+          <text x="797" y="156" text-anchor="middle" fill="#94a3b8" font-size="11">Toma el alias DNS "registro"</text>
+          <text x="797" y="176" text-anchor="middle" fill="#fbbf24" font-size="11" font-family="monospace">Sirve v1.0.0 ADULTERADO</text>
+
+          <line x1="605" y1="142" x2="662" y2="142" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#arrow-amber)" />
+
+          <!-- Step 2: Apps Rebuild -->
+          <rect x="345" y="250" width="270" height="130" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="2" />
+          <text x="480" y="278" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">2A. SE RECONSTRUYE (--no-cache)</text>
+          <text x="480" y="302" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">vulnerable (Flask :5001)</text>
+          <text x="480" y="325" text-anchor="middle" fill="#94a3b8" font-size="11">Ejecuta: npm install @tienda/ui-helper</text>
+          <text x="480" y="348" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="600">¡Va a descargar el paquete alterado!</text>
+
+          <rect x="655" y="250" width="270" height="130" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="2" />
+          <text x="790" y="278" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">2B. SE INTENTA RECONSTRUIR</text>
+          <text x="790" y="302" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">secure (Flask :5002)</text>
+          <text x="790" y="325" text-anchor="middle" fill="#94a3b8" font-size="11">Ejecuta: npm ci (verifica SHA-512)</text>
+          <text x="790" y="348" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="600">¡Va a comparar hash contra lockfile!</text>
+        </svg>
+
+        <div class="legend">
+          <div class="legend-item"><span class="dot" style="background:#f87171"></span> Contenedor que será detenido y reemplazado</div>
+          <div class="legend-item"><span class="dot" style="background:#fbbf24"></span> Contenedores que entran o se reconstruyen durante el swap</div>
+          <div class="legend-item"><span class="dot" style="background:#64748b"></span> Contenedor que no sufre cambios</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIAGRAMA 3: ESTADO POST-CAMBIO -->
+    <section>
+      <h2>3. Diagrama Final: Cómo Quedan los Contenedores Después del Reemplazo</h2>
+      <p class="section-desc">
+        Resultado final tras el reemplazo del proveedor y la reconstrucción: <code>proveedor-legitimo</code> queda fuera de servicio, <code>proveedor-comprometido</code> ocupa su lugar bajo el alias <code>registro</code>, la app <code>vulnerable</code> queda infectada con el payload y el build de <code>secure</code> bloquea la amenaza con <code>EINTEGRITY</code>.
+      </p>
+      <div class="diagram-frame">
+        <svg class="diagram-svg" viewBox="0 0 980 470" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#f87171" />
+            </marker>
+          </defs>
+
+          <!-- Host Box -->
+          <rect x="15" y="20" width="185" height="430" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+          <text x="107" y="50" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">HOST UBUNTU (LOCAL)</text>
+          <rect x="30" y="135" width="155" height="175" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />
+          <text x="107" y="168" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">Navegador del Usuario</text>
+          <text x="107" y="198" text-anchor="middle" fill="#f87171" font-size="11" font-weight="700">En :5001 (Vulnerable):</text>
+          <text x="107" y="216" text-anchor="middle" fill="#f87171" font-size="11">Se ejecuta el payload JS</text>
+          <text x="107" y="252" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="700">En :5002 (Secure):</text>
+          <text x="107" y="270" text-anchor="middle" fill="#4ade80" font-size="11">Protegido (Build abortado)</text>
+
+          <!-- net_app Zone -->
+          <rect x="235" y="20" width="355" height="305" rx="10" fill="rgba(56, 189, 248, 0.05)" stroke="#38bdf8" stroke-dasharray="5,5" stroke-width="1.5" />
+          <text x="412" y="42" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">Red: net_app (Resultado en Aplicaciones)</text>
+
+          <!-- Container: vulnerable (COMPROMISED) -->
+          <rect x="255" y="58" width="315" height="115" rx="8" fill="rgba(248, 113, 113, 0.12)" stroke="#f87171" stroke-width="2.5" />
+          <text x="412" y="83" text-anchor="middle" fill="#f87171" font-size="14" font-weight="800">vulnerable (:5001) — COMPROMETIDA</text>
+          <text x="412" y="104" text-anchor="middle" fill="#f8fafc" font-size="11">npm install aceptó el paquete sin validar hash</text>
+          <rect x="275" y="120" width="275" height="36" rx="5" fill="#7f1d1d" stroke="#f87171" />
+          <text x="412" y="142" text-anchor="middle" fill="#fecaca" font-size="11" font-weight="700">static/js/ui-helper.js contiene PAYLOAD</text>
+
+          <!-- Container: secure (PROTECTED / BUILD BLOCKED) -->
+          <rect x="255" y="192" width="315" height="118" rx="8" fill="rgba(74, 222, 128, 0.1)" stroke="#4ade80" stroke-width="2.5" />
+          <text x="412" y="217" text-anchor="middle" fill="#4ade80" font-size="14" font-weight="800">secure (:5002) — ATAQUE BLOQUEADO</text>
+          <text x="412" y="238" text-anchor="middle" fill="#f8fafc" font-size="11">npm ci detectó discrepancia SHA-512 (EINTEGRITY)</text>
+          <rect x="275" y="253" width="275" height="40" rx="5" fill="rgba(20, 83, 45, 0.85)" stroke="#4ade80" />
+          <text x="412" y="271" text-anchor="middle" fill="#bbf7d0" font-size="11" font-weight="700">Build malicioso rechazado · Mantiene imagen</text>
+          <text x="412" y="286" text-anchor="middle" fill="#bbf7d0" font-size="10">segura previa o impide despliegue contaminado</text>
+
+          <!-- net_db Zone -->
+          <rect x="620" y="20" width="340" height="200" rx="10" fill="rgba(192, 132, 252, 0.05)" stroke="#c084fc" stroke-dasharray="5,5" stroke-width="1.5" />
+          <text x="790" y="42" text-anchor="middle" fill="#c084fc" font-size="12" font-weight="700">Red: net_db (Sin Cambios)</text>
+          <rect x="645" y="65" width="290" height="130" rx="8" fill="#1e293b" stroke="#c084fc" stroke-width="2" />
+          <text x="790" y="105" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700">db (MySQL 8.0 :3306)</text>
+          <text x="790" y="135" text-anchor="middle" fill="#94a3b8" font-size="12">Intacto (el ataque ocurrió en la cadena</text>
+          <text x="790" y="153" text-anchor="middle" fill="#94a3b8" font-size="12">de suministro JS, no en la base de datos)</text>
+
+          <!-- net_registro Zone -->
+          <rect x="235" y="340" width="725" height="115" rx="10" fill="rgba(248, 113, 113, 0.06)" stroke="#f87171" stroke-dasharray="5,5" stroke-width="1.5" />
+          <text x="597" y="360" text-anchor="middle" fill="#f87171" font-size="12" font-weight="700">Red: net_registro (Alias http://registro:4873 ahora apunta al proveedor comprometido)</text>
+
+          <!-- Container: proveedor-legitimo (REPLACED/STOPPED) -->
+          <rect x="260" y="372" width="320" height="70" rx="8" fill="#0f172a" stroke="#64748b" stroke-dasharray="4,4" stroke-width="1.5" />
+          <text x="420" y="397" text-anchor="middle" fill="#64748b" font-size="13" font-weight="700" text-decoration="line-through">REEMPLAZADO: proveedor-legitimo</text>
+          <text x="420" y="416" text-anchor="middle" fill="#64748b" font-size="11">Detenido (ya no responde al alias registro)</text>
+
+          <!-- Container: proveedor-comprometido (ACTIVE REPLACEMENT) -->
+          <rect x="615" y="372" width="320" height="70" rx="8" fill="rgba(248, 113, 113, 0.16)" stroke="#f87171" stroke-width="2.5" />
+          <text x="775" y="397" text-anchor="middle" fill="#f87171" font-size="13" font-weight="800">ACTIVO: proveedor-comprometido</text>
+          <text x="775" y="416" text-anchor="middle" fill="#f8fafc" font-size="11" font-family="monospace">Alias: registro · Sirve pkg-comprometido (1.0.0)</text>
+
+          <!-- Connections -->
+          <line x1="720" y1="370" x2="460" y2="175" stroke="#f87171" stroke-width="2.5" marker-end="url(#arrow-red)" />
+          <line x1="780" y1="370" x2="520" y2="312" stroke="#f87171" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#arrow-red)" />
+        </svg>
+
+        <div class="legend">
+          <div class="legend-item"><span class="dot" style="background:#f87171"></span> Contenedor comprometido / Reemplazo malicioso activo</div>
+          <div class="legend-item"><span class="dot" style="background:#4ade80"></span> Contenedor protegido por verificación de integridad (<code>npm ci</code>)</div>
+          <div class="legend-item"><span class="dot" style="background:#64748b"></span> Contenedor legítimo reemplazado (detenido)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPLICACIÓN DE LA CARPETA SUPPLY-CHAIN -->
+    <section>
+      <h2>4. ¿Cómo se aíslan las imágenes dentro de <code>./apps/supply-chain/</code>?</h2>
+      <p class="section-desc">
+        Cada carpeta dentro de <code>./apps/supply-chain/</code> funciona como una unidad de contenedor autocontenida (igual que <code>app-vulnerable</code> y <code>app-secure</code> en <code>./apps/frontend/</code>).
+      </p>
+      <div class="folder-box">
+        <div class="card">
+          <h3>1. <code>./apps/supply-chain/pkg-legitimo/</code></h3>
+          <p>
+            • <code>Dockerfile</code>: Construye la imagen de <code>proveedor-legitimo</code>.<br>
+            • <code>verdaccio-config.yaml</code>: Configuración local/offline de Verdaccio.<br>
+            • <code>package.json</code> + JS: Código fuente limpio de <code>@tienda/ui-helper@1.0.0</code>.
+          </p>
+        </div>
+        <div class="card">
+          <h3>2. <code>./apps/supply-chain/pkg-comprometido/</code></h3>
+          <p>
+            • <code>Dockerfile</code>: Construye la imagen de <code>proveedor-comprometido</code>.<br>
+            • <code>verdaccio-config.yaml</code>: Configuración local/offline de Verdaccio.<br>
+            • <code>package.json</code> + JS: Mismo paquete <code>@tienda/ui-helper@1.0.0</code> con payload demostrativo.
+          </p>
+        </div>
+        <div class="card">
+          <h3>3. Simetría Arquitectónica en <code>./apps/</code></h3>
+          <p>
+            De esta forma, cada servicio que construye imagen en <code>docker-compose.yml</code> apunta a su propia carpeta aislada dentro de <code>./apps/</code> con su propio <code>Dockerfile</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
