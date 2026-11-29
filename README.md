@@ -26,7 +26,8 @@ Todo el código que consume `docker-compose.yml` para construir o inicializar lo
 ├── README.md                           # Guía operativa del laboratorio
 ├── apps/
 │   ├── db/
-│   │   └── init.sql                    # Inicializa tienda_vuln y tienda_secure (tablas + datos ficticios)
+│   │   ├── 01_schema.sql               # Crea tienda_vuln, tienda_secure, usuario y tablas
+│   │   └── 02_seed.sql                 # Inserta usuarios, productos y pedidos ficticios
 │   ├── frontend/
 │   │   ├── app-vulnerable/             # Imagen Flask vulnerable (127.0.0.1:5001) -> usa npm install
 │   │   │   ├── Dockerfile
@@ -56,7 +57,7 @@ Todo el código que consume `docker-compose.yml` para construir o inicializar lo
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `vulnerable` | `lab_app_vulnerable` | `./apps/frontend/app-vulnerable` | `net_app`, `net_db`, `net_registro` | `http://127.0.0.1:5001` | Activo |
 | `secure` | `lab_app_secure` | `./apps/frontend/app-secure` | `net_app`, `net_db`, `net_registro` | `http://127.0.0.1:5002` | Activo |
-| `db` | `lab_db` | `./apps/db/init.sql` | `net_db` (`internal: true`) | `db:3306` | Activo |
+| `db` | `lab_db` | `./apps/db/` (`01_schema.sql`, `02_seed.sql`) | `net_db` (`internal: true`) | `db:3306` | Activo |
 | `proveedor-legitimo` | `lab_proveedor_legitimo` | `./apps/supply-chain/pkg-legitimo` | `net_registro` (`internal: true`) | Alias DNS: `registro:4873` | Activo |
 | `proveedor-comprometido` | `lab_proveedor_comprometido` | `./apps/supply-chain/pkg-comprometido` | `net_registro` (`internal: true`) | Alias DNS: `registro:4873` | Inactivo (`profile: comprometido`) |
 
@@ -82,7 +83,7 @@ docker compose ps
 ```
 
 ### 4.3. Reiniciar el laboratorio desde cero (Reset limpio de BD y volúmenes)
-Destruye los contenedores y el volumen `db_data` para volver a sembrar `tienda_vuln` y `tienda_secure` limpias desde `./apps/db/init.sql`:
+Destruye los contenedores y el volumen `db_data` para volver a sembrar `tienda_vuln` y `tienda_secure` limpias desde `./apps/db/` (`01_schema.sql` y `02_seed.sql`):
 
 ```bash
 docker compose down -v
@@ -114,7 +115,7 @@ docker compose up -d --build
 
 ## 5. Credenciales Ficticias de Prueba (Base de Datos)
 
-Ambas bases de datos (`tienda_vuln` y `tienda_secure`) se inicializan con los mismos usuarios de prueba (contraseñas hasheadas con `bcrypt` de 12 rondas en `./apps/db/init.sql`):
+Ambas bases de datos (`tienda_vuln` y `tienda_secure`) se inicializan con los mismos usuarios de prueba (contraseñas hasheadas con `bcrypt` de 12 rondas en `./apps/db/02_seed.sql`):
 
 | ID | Usuario (`username`) | Correo Ficticio (`email`) | Contraseña en Texto Plano | Rol (`rol`) |
 | :---: | :--- | :--- | :--- | :---: |

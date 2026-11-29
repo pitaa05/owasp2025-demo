@@ -11,7 +11,7 @@ services:
       MYSQL_PASSWORD: TiendaLabPass2025!
     volumes:
       - db_data:/var/lib/mysql
-      - ./apps/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./apps/db:/docker-entrypoint-initdb.d:ro
     networks:
       - net_db
     healthcheck:
