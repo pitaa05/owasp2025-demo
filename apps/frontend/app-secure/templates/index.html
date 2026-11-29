@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="panel">
+  <h1>Catálogo de Productos</h1>
+  <p class="subtitle">Explora los artículos de tecnología disponibles o utiliza el buscador de la tienda.</p>
+
+  <form method="GET" action="{{ url_for('index') }}" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem;">
+    <input
+      type="text"
+      name="q"
+      value="{{ q }}"
+      placeholder="Buscar producto por nombre o descripción..."
+      style="flex: 1; min-width: 240px;"
+    />
+    <button type="submit" class="btn">Buscar</button>
+    {% if q %}
+      <a href="{{ url_for('index') }}" class="btn btn-secondary">Limpiar</a>
+    {% endif %}
+  </form>
+
+  {% if q %}
+    <p style="font-size: 0.88rem; color: var(--muted);">
+      Resultados de búsqueda para: <code>{{ q }}</code> ({{ productos|length }} registros encontrados)
+    </p>
+  {% endif %}
+
+  {% if sql_error %}
+    <div class="alert alert-danger" style="margin-top: 1rem;">
+      <strong>Aviso:</strong> {{ sql_error }}
+    </div>
+  {% endif %}
+</div>
+
+{% if productos %}
+  <div class="panel">
+    <h2>Listado de Resultados</h2>
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Precio</th>
+            <th>Stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for prod in productos %}
+            <tr>
+              <td><code>#{{ prod.id }}</code></td>
+              <td><strong>{{ prod.nombre }}</strong></td>
+              <td>{{ prod.descripcion }}</td>
+              <td class="price">${{ prod.precio }}</td>
+              <td class="stock">{{ prod.stock }} unidades</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="panel">
+    <p style="color: var(--muted);">No se encontraron productos que coincidan con la búsqueda.</p>
+  </div>
+{% endif %}
+{% endblock %}

@@ -8,7 +8,26 @@ Entorno educativo, local y 100% aislado en Docker para reproducir, documentar y 
 
 ---
 
-## 1. Reglas de Aislamiento y Seguridad
+## 1. Links de Acceso Directo (Laboratorio Activo)
+
+Una vez levantados los contenedores, accede desde el navegador de tu equipo a las dos instancias de **TiendaLab CiberUCAB**:
+
+* **TiendaLab CiberUCAB — Instancia `VULNERABLE` (`:5001`):**
+  * Catálogo y Buscador: [http://127.0.0.1:5001/](http://127.0.0.1:5001/)
+  * Inicio de Sesión: [http://127.0.0.1:5001/login](http://127.0.0.1:5001/login)
+  * Mis Pedidos: [http://127.0.0.1:5001/pedidos](http://127.0.0.1:5001/pedidos)
+  * Panel de Administración (y creación de productos): [http://127.0.0.1:5001/admin](http://127.0.0.1:5001/admin)
+* **TiendaLab CiberUCAB — Instancia `SEGURA` (`:5002`):**
+  * Catálogo y Buscador: [http://127.0.0.1:5002/](http://127.0.0.1:5002/)
+  * Inicio de Sesión: [http://127.0.0.1:5002/login](http://127.0.0.1:5002/login)
+  * Mis Pedidos: [http://127.0.0.1:5002/pedidos](http://127.0.0.1:5002/pedidos)
+  * Panel de Administración (protegido por rol `admin`): [http://127.0.0.1:5002/admin](http://127.0.0.1:5002/admin)
+
+> Para la guía paso a paso de pruebas rápidas manuales desde el navegador, consulta [`documentacion/guia-pruebas-rapidas.pdf`](documentacion/guia-pruebas-rapidas.pdf).
+
+---
+
+## 2. Reglas de Aislamiento y Seguridad
 
 * **Redes internas (`internal: true`):** Las redes de base de datos (`net_db`) y de registro de paquetes (`net_registro`) no tienen salida a internet.
 * **Exposición solo en loopback:** Los puertos de las aplicaciones se vinculan únicamente a `127.0.0.1` (`127.0.0.1:5001` y `127.0.0.1:5002`), impidiendo conexiones desde fuera del equipo anfitrión.
@@ -16,7 +35,7 @@ Entorno educativo, local y 100% aislado en Docker para reproducir, documentar y 
 
 ---
 
-## 2. Estructura del Proyecto
+## 3. Estructura del Proyecto
 
 Todo el código que consume `docker-compose.yml` para construir o inicializar los contenedores vive dentro de `./apps/`, separando cada unidad de imagen en su propia carpeta:
 
@@ -45,13 +64,14 @@ Todo el código que consume `docker-compose.yml` para construir o inicializar lo
 ├── documentacion/
 │   ├── CESIN, PITA, REYES - AnteproyectoCiber.pdf
 │   ├── instructions.md
-│   └── arquitectura-contenedores.html  # Diagramas visuales del estado base, transición y post-swap
+│   ├── arquitectura-contenedores.html  # Diagramas visuales del estado base, transición y post-swap
+│   └── guia-pruebas-rapidas.pdf        # Guía rápida de pruebas manuales y links de acceso
 └── scripts/                            # Scripts de operación (reset, swap) y pruebas PTES
 ```
 
 ---
 
-## 3. Arquitectura de Contenedores y Redes
+## 4. Arquitectura de Contenedores y Redes
 
 | Servicio (`docker-compose.yml`) | Contenedor | Contexto en `./apps/` | Redes | Acceso / Alias | Estado Inicial |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -65,7 +85,7 @@ Todo el código que consume `docker-compose.yml` para construir o inicializar lo
 
 ---
 
-## 4. Cómo Arrancar y Operar el Laboratorio
+## 5. Cómo Arrancar y Operar el Laboratorio
 
 ### 4.1. Levantar el entorno base (Estado Limpio)
 Construye las imágenes desde `./apps/` y levanta `db`, `proveedor-legitimo`, `vulnerable` y `secure`:
@@ -113,7 +133,7 @@ docker compose up -d --build
 
 ---
 
-## 5. Credenciales Ficticias de Prueba (Base de Datos)
+## 6. Credenciales Ficticias de Prueba (Base de Datos)
 
 Ambas bases de datos (`tienda_vuln` y `tienda_secure`) se inicializan con los mismos usuarios de prueba (contraseñas hasheadas con `bcrypt` de 12 rondas en `./apps/db/02_seed.sql`):
 

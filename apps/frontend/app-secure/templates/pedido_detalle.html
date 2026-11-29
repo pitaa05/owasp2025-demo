@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="panel">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+    <div>
+      <h1>Detalle del Pedido #{{ pedido_id }}</h1>
+      <p class="subtitle" style="margin-bottom: 0;">Información completa de facturación, envío y propietario del pedido.</p>
+    </div>
+    <a href="{{ url_for('pedidos') }}" class="btn btn-secondary">&larr; Volver a Mis Pedidos</a>
+  </div>
+
+  {% if pedido %}
+    <table>
+      <tbody>
+        <tr>
+          <th style="width: 240px;">ID del Pedido</th>
+          <td><code>#{{ pedido.id }}</code></td>
+        </tr>
+        <tr>
+          <th>Propietario (Usuario)</th>
+          <td>
+            <strong>{{ pedido.propietario_username }}</strong>
+            (ID Usuario: <code>{{ pedido.usuario_id }}</code> · Rol: <code>{{ pedido.propietario_rol }}</code>)
+          </td>
+        </tr>
+        <tr>
+          <th>Correo del Propietario</th>
+          <td><code>{{ pedido.propietario_email }}</code></td>
+        </tr>
+        <tr>
+          <th>Producto Adquirido</th>
+          <td><strong>{{ pedido.producto_nombre }}</strong> (ID Producto: <code>{{ pedido.producto_id }}</code>)</td>
+        </tr>
+        <tr>
+          <th>Descripción del Producto</th>
+          <td>{{ pedido.producto_descripcion }}</td>
+        </tr>
+        <tr>
+          <th>Cantidad</th>
+          <td>{{ pedido.cantidad }} unidad(es)</td>
+        </tr>
+        <tr>
+          <th>Total Facturado</th>
+          <td class="price">${{ pedido.total }}</td>
+        </tr>
+        <tr>
+          <th>Dirección de Envío</th>
+          <td><strong>{{ pedido.direccion_envio }}</strong></td>
+        </tr>
+        <tr>
+          <th>Fecha de Registro</th>
+          <td>{{ pedido.fecha }}</td>
+        </tr>
+      </tbody>
+    </table>
+  {% else %}
+    <div class="alert alert-warning">
+      El pedido solicitado (<code>#{{ pedido_id }}</code>) no existe en la base de datos.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

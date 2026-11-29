@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="panel">
+  <h1>Mis Pedidos</h1>
+  <p class="subtitle">
+    Historial de compras asociadas a tu cuenta (<strong>{{ session.get('username') }}</strong> · ID #{{ session.get('user_id') }}).
+  </p>
+
+  {% if pedidos %}
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Pedido ID</th>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Total</th>
+            <th>Dirección de Envío</th>
+            <th>Fecha</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in pedidos %}
+            <tr>
+              <td><code>#{{ p.id }}</code></td>
+              <td><strong>{{ p.producto_nombre }}</strong></td>
+              <td>{{ p.cantidad }}</td>
+              <td class="price">${{ p.total }}</td>
+              <td>{{ p.direccion_envio }}</td>
+              <td>{{ p.fecha }}</td>
+              <td>
+                <a href="{{ url_for('pedido_detalle', pedido_id=p.id) }}" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;">
+                  Ver Detalle
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color: var(--muted);">No tienes pedidos registrados.</p>
+  {% endif %}
+</div>
+{% endblock %}

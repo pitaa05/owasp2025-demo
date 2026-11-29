@@ -1,0 +1,9 @@
+{
+  "name": "tienda-frontend-secure",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Frontend assets for OWASP Top 10:2025 Secure Store Instance",
+  "dependencies": {
+    "@tienda/ui-helper": "1.0.0"
+  }
+}

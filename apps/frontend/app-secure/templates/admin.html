@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="panel">
+  <h1>Panel de Administración</h1>
+  <p class="subtitle">
+    Gestión de catálogo, usuarios registrados y totalidad de pedidos del sistema (Sesión actual: <strong>{{ session.get('username') }}</strong> · Rol: <code>{{ session.get('rol') }}</code>).
+  </p>
+
+  <div style="background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-bottom: 2rem;">
+    <h2 style="margin-bottom: 0.75rem;">Crear Nuevo Producto</h2>
+    <form method="POST" action="{{ url_for('admin') }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="nombre">Nombre del Producto</label>
+        <input type="text" id="nombre" name="nombre" required placeholder="Ej. Webcam Full HD 1080p" />
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="descripcion">Descripción</label>
+        <input type="text" id="descripcion" name="descripcion" required placeholder="Descripción breve del artículo..." />
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="precio">Precio (USD)</label>
+        <input type="number" id="precio" name="precio" step="0.01" min="0" required placeholder="49.99" />
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="stock">Stock Inicial</label>
+        <input type="number" id="stock" name="stock" step="1" min="0" required placeholder="15" />
+      </div>
+      <div>
+        <button type="submit" class="btn" style="width: 100%;">Crear Producto</button>
+      </div>
+    </form>
+  </div>
+
+  {% if productos is defined %}
+  <h2>Productos en Catálogo ({{ productos|length }})</h2>
+  <div style="overflow-x: auto; margin-bottom: 2rem;">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          <th>Precio</th>
+          <th>Stock</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for prod in productos %}
+          <tr>
+            <td><code>#{{ prod.id }}</code></td>
+            <td><strong>{{ prod.nombre }}</strong></td>
+            <td>{{ prod.descripcion }}</td>
+            <td class="price">${{ prod.precio }}</td>
+            <td class="stock">{{ prod.stock }} unidades</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <h2>Usuarios Registrados ({{ usuarios|length }})</h2>
+  <div style="overflow-x: auto; margin-bottom: 2rem;">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Rol</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in usuarios %}
+          <tr>
+            <td><code>#{{ u.id }}</code></td>
+            <td><strong>{{ u.username }}</strong></td>
+            <td><code>{{ u.email }}</code></td>
+            <td><code>{{ u.rol }}</code></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Todos los Pedidos del Sistema ({{ pedidos|length }})</h2>
+  <div style="overflow-x: auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cliente</th>
+          <th>Email Cliente</th>
+          <th>Producto</th>
+          <th>Cant.</th>
+          <th>Total</th>
+          <th>Dirección de Envío</th>
+          <th>Fecha</th>
+          <th>Detalle</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pedidos %}
+          <tr>
+            <td><code>#{{ p.id }}</code></td>
+            <td><strong>{{ p.propietario_username }}</strong> (ID #{{ p.usuario_id }})</td>
+            <td><code>{{ p.propietario_email }}</code></td>
+            <td>{{ p.producto_nombre }}</td>
+            <td>{{ p.cantidad }}</td>
+            <td class="price">${{ p.total }}</td>
+            <td>{{ p.direccion_envio }}</td>
+            <td>{{ p.fecha }}</td>
+            <td>
+              <a href="{{ url_for('pedido_detalle', pedido_id=p.id) }}" class="btn btn-secondary" style="padding: 0.3rem 0.65rem; font-size: 0.8rem;">
+                Ver #{{ p.id }}
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
