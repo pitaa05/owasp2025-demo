@@ -66,7 +66,12 @@ Todo el código que consume `docker-compose.yml` para construir o inicializar lo
 │   ├── instructions.md
 │   ├── arquitectura-contenedores.html  # Diagramas visuales del estado base, transición y post-swap
 │   └── guia-pruebas-rapidas.pdf        # Guía rápida de pruebas manuales y links de acceso
-└── scripts/                            # Scripts de operación (reset, swap) y pruebas PTES
+└── scripts/                            # Scripts de operación y pruebas PTES
+    ├── reset_lab.sh                    # Destruye volúmenes y levanta el entorno limpio
+    ├── swap_registry.sh                # Intercambia proveedor-legitimo <-> proveedor-comprometido
+    ├── test_a05_sqli.sh                # Pruebas curl de SQL Injection (A05:2025)
+    ├── test_a01_bac.py                 # Pruebas Python (requests) de IDOR y /admin (A01:2025)
+    └── test_a03_supply_chain.sh        # Demostración de swap, payload y fallo EINTEGRITY (A03:2025)
 ```
 
 ---
@@ -133,7 +138,27 @@ docker compose up -d --build
 
 ---
 
-## 6. Credenciales Ficticias de Prueba (Base de Datos)
+## 6. Scripts Automatizados (Operación y Pruebas PTES)
+
+Todos los scripts están listos para ejecutarse desde la raíz del proyecto:
+
+```bash
+# Reiniciar todo el laboratorio desde cero (BD limpia + proveedor legítimo)
+./scripts/reset_lab.sh
+
+# Ejecutar pruebas automatizadas por categoría OWASP Top 10:2025
+./scripts/test_a05_sqli.sh
+python3 ./scripts/test_a01_bac.py
+./scripts/test_a03_supply_chain.sh
+
+# Intercambiar manualmente el registro npm (legitimo | comprometido)
+./scripts/swap_registry.sh comprometido
+./scripts/swap_registry.sh legitimo
+```
+
+---
+
+## 7. Credenciales Ficticias de Prueba (Base de Datos)
 
 Ambas bases de datos (`tienda_vuln` y `tienda_secure`) se inicializan con los mismos usuarios de prueba (contraseñas hasheadas con `bcrypt` de 12 rondas en `./apps/db/02_seed.sql`):
 
