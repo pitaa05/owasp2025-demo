@@ -8,6 +8,7 @@ COPY verdaccio-config.yaml /verdaccio/conf/config.yaml
 # Stage legitimate package @tienda/ui-helper@1.0.0 for build-time pre-publishing
 WORKDIR /tmp/pkg-legitimo
 COPY package.json index.js ./
+RUN sed -i 's/\r$//' package.json index.js && chmod 0644 package.json index.js
 
 # Pre-publish @tienda/ui-helper@1.0.0 into local Verdaccio storage at image build time
 RUN mkdir -p /verdaccio/storage/data && \

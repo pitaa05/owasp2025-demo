@@ -30,7 +30,7 @@ RUN if node -e "const http=require('http');const r=http.get('http://registro:487
       echo "[Build app-vulnerable] http://registro:4873 no disponible en red de build; se sincronizará al iniciar en net_registro."; \
     fi
 
-RUN chmod +x /app/entrypoint.sh
+RUN sed -i 's/\r$//' /app/entrypoint.sh && chmod +x /app/entrypoint.sh
 
 EXPOSE 5000
 
