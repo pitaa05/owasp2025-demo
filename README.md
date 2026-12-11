@@ -66,7 +66,8 @@ Todo el código que consume `docker-compose.yml` para construir o inicializar lo
 │   ├── instructions.md
 │   ├── arquitectura-contenedores.html  # Diagramas visuales del estado base, transición y post-swap
 │   ├── guia-pruebas-rapidas.pdf        # Guía rápida de pruebas manuales y links de acceso
-│   └── guia-uso-scripts.pdf            # Explicación detallada del uso de los scripts en ./scripts/
+│   ├── guia-uso-scripts.pdf            # Explicación detallada del uso de los scripts en ./scripts/
+│   └── guion-video-demo.pdf            # Guion paso a paso para video demostrativo completo
 └── scripts/                            # Scripts de operación y pruebas PTES
     ├── reset_lab.sh                    # Destruye volúmenes y levanta el entorno limpio
     ├── swap_registry.sh                # Intercambia proveedor-legitimo <-> proveedor-comprometido
